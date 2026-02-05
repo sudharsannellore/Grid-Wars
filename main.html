@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tiny Tactics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+  font-family: 'Arial', sans-serif;
+  background: url('https://i.postimg.cc/T271kyqW/bd1p-t46h-210712.jpg') no-repeat center center fixed;
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+
+
+    .game-container {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+    h1 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .menu {
+      margin-bottom: 30px;
+    }
+
+    .menu button,
+    .reset-button {
+      padding: 15px 25px;
+      font-size: 18px;
+      color: white;
+      background-color: #4CAF50;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 10px;
+      transition: background-color 0.3s ease;
+    }
+
+    .menu button:hover,
+    .reset-button:hover {
+      background-color: #45a049;
+    }
+
+    .player-info {
+      margin-bottom: 20px;
+    }
+
+    .player-info input {
+      padding: 10px;
+      font-size: 16px;
+      margin: 5px;
+      width: 100px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 90px);
+      grid-gap: 6px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .cell {
+  width: 90px;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+
+    .cell img {
+      width: 70%;
+      height: 70%;
+      pointer-events: none;
+    }
+
+    .cell:hover {
+      transform: scale(1.1);
+    }
+
+    .result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #4CAF50;
+    }
+
+    .score-board {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #confetti {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      width: 12px;
+      height: 12px;
+      position: absolute;
+      bottom: 0;
+      opacity: 1;
+      border-radius: 3px;
+      animation-name: blastFall;
+      animation-timing-function: ease-out;
+      animation-fill-mode: forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes blastFall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--x), var(--y)) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .game-container { width: 90%; padding: 20px; }
+      .board { grid-template-columns: repeat(3, 70px); }
+      .cell { width: 70px; height: 70px; }
+    }
+
+    #back-button {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Start Menu -->
+<div class="game-container" id="start-screen">
+  <h1>Grid Wars</h1>
+  <div class="menu">
+    <button onclick="startSinglePlayer()">Single Player</button>
+    <button onclick="startMultiplayer()">Multiplayer</button>
+  </div>
+</div>
+
+<!-- Game Screen -->
+<div class="game-container" id="game-screen" style="display: none;">
+  <button id="back-button" onclick="goBack()">🔙</button>
+  <h1>Grid Wars</h1>
+  <div class="player-info">
+    <input type="text" id="player1-name" placeholder="Player 1" />
+    <input type="text" id="player2-name" placeholder="Player 2" style="display: none;" />
+  </div>
+  <div class="board" id="board">
+    <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+    <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+  </div>
+  <button class="reset-button">Reset Game</button>
+  <div class="result"></div>
+  <div class="score-board">
+     <button id="back-button" onclick="goBack()">🔙</button>
+    <span id="player1-score">Player 1: 0</span> vs <span id="player2-score">Player 2: 0</span>
+  </div>
+  <div id="turn-indicator">Turn: Player 1</div>
+  <div id="confetti"></div>
+</div>
+
+<script>
+  const cells = document.querySelectorAll('.cell');
+  const resetButton = document.querySelector('.reset-button');
+  const resultDisplay = document.querySelector('.result');
+  const player1Name = document.getElementById('player1-name');
+  const player2Name = document.getElementById('player2-name');
+  const player1ScoreDisplay = document.getElementById('player1-score');
+  const player2ScoreDisplay = document.getElementById('player2-score');
+  const startScreen = document.getElementById('start-screen');
+  const gameScreen = document.getElementById('game-screen');
+  const turnIndicator = document.getElementById('turn-indicator');
+  const backButton = document.getElementById('back-button');
+
+  let gameBoard = ["", "", "", "", "", "", "", "", ""];
+  let currentPlayer = 'X';
+  let playerScore1 = 0;
+  let playerScore2 = 0;
+  let isSinglePlayer = false;
+  let isMultiplayer = false;
+  let isGameOver = false;
+
+  function startSinglePlayer() {
+    startScreen.style.display = 'none';
+    gameScreen.style.display = 'block';
+    isSinglePlayer = true;
+    isMultiplayer = false;
+    player2Name.style.display = 'none';
+    currentPlayer = 'X';
+    player1Name.value = 'Player 1';
+    player2Name.value = 'Computer';
+    turnIndicator.textContent = 'Turn: Player 1';
+    backButton.style.display = 'inline';
+  }
+
+  function startMultiplayer() {
+    startScreen.style.display = 'none';
+    gameScreen.style.display = 'block';
+    isMultiplayer = true;
+    isSinglePlayer = false;
+    player2Name.style.display = 'inline';
+    player1Name.value = 'Player 1';
+    player2Name.value = 'Player 2';
+    currentPlayer = 'X';
+    backButton.style.display = 'inline';
+  }
+
+  function goBack() {
+    gameScreen.style.display = 'none';
+    startScreen.style.display = 'flex';
+    backButton.style.display = 'none';
+    gameBoard = ["", "", "", "", "", "", "", "", ""];
+    renderBoard();
+    resultDisplay.textContent = '';
+    currentPlayer = 'X';
+    isGameOver = false;
+    playerScore1 = 0;
+    playerScore2 = 0;
+    player1ScoreDisplay.textContent = 'Player 1: 0';
+    player2ScoreDisplay.textContent = 'Player 2: 0';
+  }
+
+  function renderBoard() {
+    gameBoard.forEach((value, i) => {
+      cells[i].innerHTML = value === "X"
+        ? '<img src="https://i.postimg.cc/fbx93wdT/tiger.png" alt="X">'
+        : value === "O"
+          ? '<img src="https://i.postimg.cc/Wz9r2XkG/goat.png" alt="O">'
+          : '';
+    });
+  }
+
+  function handleClick(event) {
+    if (isGameOver) return;
+
+    const cell = event.target.closest('.cell');
+    const index = Array.from(cells).indexOf(cell);
+
+    if (gameBoard[index] === '') {
+      gameBoard[index] = currentPlayer;
+      renderBoard();
+      checkForWinner();
+
+      if (!isGameOver) {
+        if (isMultiplayer) {
+          currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+          turnIndicator.textContent = `Turn: ${currentPlayer === 'X' ? player1Name.value : player2Name.value}`;
+        } else if (isSinglePlayer && currentPlayer === 'X') {
+          currentPlayer = 'O';
+          setTimeout(aiMove, 500);
+        }
+      }
+    }
+  }
+
+  function aiMove() {
+    const bestMove = minimax('O', -Infinity, Infinity).bestMove;
+    if (bestMove !== null) {
+      gameBoard[bestMove] = 'O';
+      renderBoard();
+      checkForWinner();
+      if (!isGameOver) {
+        currentPlayer = 'X';
+        turnIndicator.textContent = 'Turn: Player 1';
+      }
+    }
+  }
+
+  function minimax(player, alpha, beta, board = [...gameBoard]) {
+    const available = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+    let bestMove = null;
+    let bestScore = (player === 'O') ? -Infinity : Infinity;
+
+    if (checkWinnerOnBoard(board, 'O')) return { score: 1 };
+    if (checkWinnerOnBoard(board, 'X')) return { score: -1 };
+    if (available.length === 0) return { score: 0 };
+
+    for (let move of available) {
+      board[move] = player;
+      const result = minimax(player === 'O' ? 'X' : 'O', alpha, beta, board);
+      board[move] = '';
+
+      if (player === 'O') {
+        if (result.score > bestScore) {
+          bestScore = result.score;
+          bestMove = move;
+        }
+        alpha = Math.max(alpha, bestScore);
+      } else {
+        if (result.score < bestScore) {
+          bestScore = result.score;
+          bestMove = move;
+        }
+        beta = Math.min(beta, bestScore);
+      }
+      if (beta <= alpha) break;
+    }
+
+    return { bestMove, score: bestScore };
+  }
+
+  function checkWinnerOnBoard(board, player) {
+    const winPatterns = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    return winPatterns.some(p => p.every(i => board[i] === player));
+  }
+
+  function checkForWinner() {
+    if (checkWinnerOnBoard(gameBoard, 'X')) {
+      resultDisplay.textContent = `${player1Name.value || 'Player 1'} Wins!`;
+      updateScore('X');
+      isGameOver = true;
+      confettiBlast();
+    } else if (checkWinnerOnBoard(gameBoard, 'O')) {
+      resultDisplay.textContent = `${player2Name.value || 'Computer'} Wins!`;
+      updateScore('O');
+      isGameOver = true;
+      confettiBlast();
+    } else if (gameBoard.every(cell => cell !== '')) {
+      resultDisplay.textContent = "It's a Draw!";
+      isGameOver = true;
+    }
+  }
+
+  function updateScore(winner) {
+    if (winner === 'X') {
+      playerScore1++;
+      player1ScoreDisplay.textContent = `${player1Name.value || 'Player 1'}: ${playerScore1}`;
+    } else {
+      playerScore2++;
+      player2ScoreDisplay.textContent = `${player2Name.value || 'Player 2'}: ${playerScore2}`;
+    }
+  }
+
+  resetButton.addEventListener('click', () => {
+    gameBoard = ["", "", "", "", "", "", "", "", ""];
+    renderBoard();
+    resultDisplay.textContent = '';
+    currentPlayer = 'X';
+    isGameOver = false;
+    turnIndicator.textContent = 'Turn: Player 1';
+  });
+
+  cells.forEach(cell => cell.addEventListener('click', handleClick));
+
+  function confettiBlast() {
+    const container = document.getElementById('confetti');
+    container.innerHTML = '';
+    for (let i = 0; i < 100; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti-piece';
+      confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 90%, 60%)`;
+      confetti.style.setProperty('--x', `${(Math.random() - 0.5) * 300}px`);
+      confetti.style.setProperty('--y', `${- (Math.random() * 300 + 150)}px`);
+      confetti.style.animationDuration = `${Math.random() * 1 + 1.5}s`;
+      container.appendChild(confetti);
+    }
+  }
+</script>
+</body>
+</html>
